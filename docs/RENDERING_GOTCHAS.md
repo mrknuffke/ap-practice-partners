@@ -81,3 +81,30 @@ Format: **Symptom** / **Cause** / **Correct pattern** / **Guard**.
 - **Correct pattern:** Unwrap only when the delimiters hug their content and the
   closing `$` is not followed by a digit (the Pandoc rule).
 - **Guard:** `tests/unit/math-sanitizer.test.mjs`.
+
+## Source/DBQ documents show no title or source line
+
+- **Symptom:** Each document tab showed only body text, with no "Document 3",
+  title, or author and date, so the packet read as unrelated prompts and could
+  not be sourced (HIPP).
+- **Cause:** The generator returns `title` and `metadata` for every document, but
+  the `SourceSimulator` viewer rendered only `content`.
+- **Correct pattern:** When a module displays model JSON, render every field the
+  prompt asks the model for, or drop it from the prompt. The source viewer shows
+  "Document N", the title, and "Source: metadata" above the content.
+- **Guard (behind sign-in, David checks):** open a Source/DBQ exercise in AP US
+  History; every document tab shows "Document N", a bold title, and an italic
+  "Source:" line before the text.
+
+## Grading feedback shows raw `*d*` asterisks and `<sub>` tags
+
+- **Symptom:** FRQ part feedback read "(*d* = 0.8 and *D* = 0.2)" with literal
+  asterisks, while the question text above it showed italics.
+- **Cause:** `FORMATTING_RULES` (`src/lib/prompt-fragments.ts`) tells the FRQ and
+  source graders to use markdown italics, `<sub>`/`<sup>` tags and numbered steps,
+  but their feedback and overall summaries were rendered as plain `{text}`.
+- **Correct pattern:** Any model text written under `FORMATTING_RULES` goes
+  through markdown: use `FeedbackMarkdown` in `src/app/tutor/[course]/page.tsx`
+  for grader feedback. (The oral grader's prompt asks for plain text instead.)
+- **Guard (behind sign-in, David checks):** submit an AP Biology FRQ answer that
+  names an allele or species; the feedback shows it in italics with no asterisks.

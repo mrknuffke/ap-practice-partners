@@ -1,8 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BookOpen, Shield, Brain, GraduationCap, Zap, Code2, AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, BookOpen, Shield, Brain, GraduationCap, Zap, Code2, AlertTriangle, ClipboardCheck, PenLine, Headphones, History, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { COURSES } from "@/constants/courses";
+
+// One AP course per CED: AP Physics C's two exams (Mechanics, E&M) share a tutor,
+// so this is 21 while COURSES has 20 entries.
+const AP_COURSE_COUNT = COURSES.reduce((n, c) => n + (Array.isArray(c.cedFile) ? c.cedFile.length : 1), 0);
 
 const features = [
   {
@@ -26,9 +32,24 @@ const features = [
     body: "Choose how you learn: Explain (step-by-step with questions), Practice (AP-style MCQ/FRQ), Review (you pick the topic), Visualize (mental models), Quick Review (5 rapid-fire questions), or Explanation Partner (you teach, the bot follows up).",
   },
   {
+    icon: PenLine,
+    title: "Full Practice Screens",
+    body: "Ask the tutor for practice and it opens a dedicated screen: multiple-choice sets for a whole unit or a single topic (independent or passage-based), FRQs by exam question type (you can attach a photo of handwritten work), Source/DBQ exercises in AP US History and AP English, and spoken Oral Practice in Spanish, French and Chinese.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Graded Like the Exam",
+    body: "FRQs and Source/DBQ essays are scored point by point against AP-style rubrics, with feedback on what earned or missed each point. AP Biology grading also draws on College Board Chief Reader Reports.",
+  },
+  {
+    icon: Headphones,
+    title: "Study Tools",
+    body: "Voice Mode reads replies aloud, and voice typing lets you answer by speaking. End & Summarize recaps a session (with a PDF report), the Progress page collects your wins, and you can pick up a chat where you left off. In the 24 hours before your AP exam, the tutor switches to a calmer pre-exam mode that nudges you to rest.",
+  },
+  {
     icon: Shield,
-    title: "Private & No-Account Required",
-    body: "No sign-up, no email, no personal data stored. Access is gated by your class code — that's it. Everything stays in your browser session.",
+    title: "Private by Design",
+    body: "Sign in with your school Google account. Your chats and progress are saved in this browser only: the app has no database and keeps no copy of your conversations. To answer you, your messages are sent to Google's Gemini API on a paid plan, under which Google does not use them to improve its products. Anonymous page-view counts (Vercel Analytics) show which pages get used.",
   },
 ];
 
@@ -160,18 +181,11 @@ export default function AboutPage() {
         >
           <h2 className="font-semibold text-foreground text-lg mb-3">Courses Available</h2>
           <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-            AP Practice Partners covers AP courses with CED-structured tutors:
+            AP Practice Partners covers {AP_COURSE_COUNT} AP courses, each scoped to its CED.
+            AP Physics C: Mechanics and Electricity &amp; Magnetism share one tutor.
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            {[
-              "AP Biology", "AP Chemistry", "AP Environmental Science",
-              "AP Physics 1", "AP Physics 2", "AP Physics C",
-              "AP Calculus AB/BC", "AP Statistics", "AP Computer Science A",
-              "AP US History", "AP US Gov & Politics", "AP Comparative Gov",
-              "AP English Language", "AP English Literature", "AP Macroeconomics",
-              "AP Microeconomics", "AP Spanish", "AP French",
-              "AP Chinese", "AP African American Studies",
-            ].map(c => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {COURSES.map(course => course.displayName).map(c => (
               <span key={c} className="flex items-center gap-1.5 py-0.5">
                 <span className="w-1 h-1 rounded-full bg-primary flex-shrink-0" />
                 {c}
@@ -190,10 +204,11 @@ export default function AboutPage() {
           <h2 className="font-semibold text-foreground text-lg mb-3">How It Works</h2>
           <ol className="space-y-2 text-sm text-muted-foreground">
             {[
-              "Enter your class code to access the app.",
-              "Pick your AP course from the grid on the home page.",
-              "The tutor greets you and offers 6 ways to study. Choose one and get started.",
-              "Every response ends with a question — answer it to keep progressing through Bloom\u2019s levels.",
+              "Sign in with your school Google account.",
+              "Pick your AP course on the home page. Star the ones you use most.",
+              "The tutor greets you and offers six ways to study. Choose one, or ask for a practice set.",
+              "Every reply ends with a question. Answer it to keep moving from recall toward analysis.",
+              "Click End & Summarize for a recap of the session. Your wins show up on the Progress page.",
             ].map((step, i) => (
               <li key={i} className="flex gap-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-semibold">{i + 1}</span>
@@ -201,6 +216,27 @@ export default function AboutPage() {
               </li>
             ))}
           </ol>
+        </motion.section>
+
+        {/* Site update log: the only link to /about/updates */}
+        <motion.section
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.65 }}
+        >
+          <Link
+            href="/about/updates"
+            className="group flex items-center gap-4 border border-border rounded-2xl p-6 bg-card/40 hover:bg-card/70 transition-colors"
+          >
+            <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-primary/15 border border-primary/20 flex items-center justify-center">
+              <History className="w-5 h-5 text-primary" />
+            </div>
+            <div className="flex-1">
+              <h2 className="font-semibold text-foreground text-lg">Site Updates</h2>
+              <p className="text-sm text-muted-foreground">What has changed, release by release, with notes for teachers.</p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+          </Link>
         </motion.section>
 
         {/* Open source + feedback */}

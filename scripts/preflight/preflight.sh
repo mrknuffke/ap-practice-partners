@@ -63,6 +63,10 @@ step "Unit tests (tag parsing, model JSON, math sanitizer)"
 "$PROD_NODE_BIN" --experimental-strip-types --no-warnings --test tests/unit/*.test.mjs \
 	|| fail "unit tests failed (tests/unit)"
 
+step "Site update log (src/constants/site-updates.ts; release protocol in CLAUDE.md)"
+"$PROD_NODE_BIN" --experimental-strip-types --no-warnings scripts/preflight/check-site-updates.mjs \
+	|| fail "the site update log needs a new entry, or its format is wrong (see above)"
+
 step "Production build under Node ${PROD_NODE}"
 "$PROD_NODE_BIN" node_modules/next/dist/bin/next build >"$LOG" 2>&1 || { tail -40 "$LOG"; fail "next build"; }
 

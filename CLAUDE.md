@@ -31,7 +31,8 @@ picker was omitted the first time) is caught before code is written.
   The Vercel project's Node setting is not recorded in the repo; if it is changed,
   update `.nvmrc` to match.
 - **`npm run preflight`** (`scripts/preflight/preflight.sh`) is the push gate:
-  typecheck → lint (errors) → math-sanitizer check → `next build` under Node 22 →
+  typecheck → lint (errors) → math-sanitizer check → unit tests → site update log
+  check → `next build` under Node 22 →
   `next start` → every page and course route serves (`check-routes.mjs`) → **every
   API route refuses a signed-out request with 401** (a route shipped without
   `requireAuth()` would expose Gemini quota to anyone) → browser smoke suite.
@@ -43,8 +44,35 @@ picker was omitted the first time) is caught before code is written.
 - **Snapshot baseline** `tests/smoke/__snapshots__/`: after an intentional change
   to the sign-in card, `PREFLIGHT_PLAYWRIGHT_ARGS=--update-snapshots npm run preflight`,
   review, commit.
-- **Changelog for `/ship`:** update `PICKUP.md` (*What's Working* / *Known Gaps*)
-  when a feature ships or a gap closes.
+- **Changelog for `/ship`:** two places, both in the same push. The **site update
+  log** `src/constants/site-updates.ts` (user-facing, see *Release protocol*), and
+  `PICKUP.md` (*What's Working* / *Known Gaps*) when a feature ships or a gap closes.
+
+## Release protocol: the site update log
+
+Students and teachers read the update log at `/about/updates` (linked from the
+About page only, never from a menu). Keep it current with every release:
+
+- **Every push to `main` that changes what a student or teacher can see adds an
+  entry** to the top of `SITE_UPDATES` in `src/constants/site-updates.ts`, in
+  the same push as the change. Date it the day it goes live (`YYYY-MM-DD`); if a
+  branch waits, update the date before merging. Several commits in one release
+  share one entry.
+- **Write for students and teachers:** what they will notice, in plain language,
+  no file names, code or commit jargon. Put AI model changes, privacy-relevant
+  changes and known issues (features not yet re-checked, for example) in
+  `teacherNotes`.
+- **When the change alters a claim on the About page** (features, privacy, sign-in,
+  course list), update `src/app/about/page.tsx` in the same push.
+- **Invisible changes** (refactors, tests, tooling, docs) need no entry: put
+  `[no-log]` in the commit **subject line** (a mention in the body doesn't count).
+- **Enforced by preflight** (`scripts/preflight/check-site-updates.mjs`): it fails
+  when commits not yet on `origin/main` change `src/` or `public/` without
+  touching the log (commits with `[no-log]` in the subject excepted), and when an entry has a
+  bad date, is out of order (newest first) or has no changes. CI's shallow
+  checkout skips the branch comparison; the pre-push hook is the real gate.
+- **Show David the entry text before pushing**, along with the rest of the
+  consistency sweep, so the wording is settled in one push.
 
 ## Verification
 

@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { type NextRequest } from "next/server";
-import { GEMINI_MODEL } from "@/lib/ai-config";
+import { GEMINI_MODEL, FAST_THINKING } from "@/lib/ai-config";
 import { COURSE_BY_SLUG } from '@/constants/courses';
 import {
   AP_PREP_ACTIVE_LEARNING_RULES,
@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
           parts: [{ 
             text: entry.subjectArea === 'language' 
               ? 'Hello! Please greet me warmly. Since this is a World Language course, please ask me whether I would like to proceed in English or in the target language before offering the standard study modes. Also briefly mention that you can generate speaking practice prompts for oral assessment.' 
-              : `Hello! Please greet me warmly and introduce yourself. In your opening message, explicitly let me know that beyond answering questions, you can also generate: (1) MCQ practice sets, (2) FRQ simulations, (3) Source/DBQ exercises${entry.subjectArea === 'english' ? ', and (4) timed writing prompts' : ''}. Encourage me to ask you to start any of these when I am ready.` 
+              : `Hello! Please greet me warmly and introduce yourself. In your opening message, explicitly let me know that beyond answering questions, you can also generate: (1) MCQ practice sets, (2) FRQ simulations${entry.subjectArea === 'history' ? ', and (3) Source/DBQ exercises' : entry.subjectArea === 'english' ? ', (3) Source/DBQ exercises, and (4) timed writing prompts' : ''}. Encourage me to ask you to start any of these when I am ready.` 
           }] 
         }];
 
@@ -153,6 +153,7 @@ export async function POST(req: NextRequest) {
       contents: formattedMessages,
       config: {
         systemInstruction,
+        thinkingConfig: FAST_THINKING,
       }
     });
 

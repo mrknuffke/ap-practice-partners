@@ -1,7 +1,9 @@
-# Session notes (2026-11-06)
+# Session notes (2026-12-24)
 
-**Done:** Shipped Stats 2026-27 CED + new FRQ types, May 2027 exam dates (9c6be6c). Then merged cloud branch `claude/intelligent-mccarthy-13sufp` (76ba538): unit tests (`npm test`, in preflight) + 4 fixes (streaming context-tag flash, multi-line tags, safeParseJSON \frac / refusals, $ prices in sanitizer).
-**Open:** `src/components/InteractiveDemo.tsx` keeps its own `cleanContent` context-stripper (not the shared `src/lib/tutor-tags.ts`); not buggy, could be unified.
-**Next step:** none pending. Branch `claude/intelligent-mccarthy-13sufp` can be deleted on GitHub.
-**Gotcha:** iCloud/Finder made "* 2.*" duplicates inside .next/, which broke tsc. Fix: rm -rf .next test-results.
+**Branch:** `claude/nifty-goodall-4uscpa`, commits ahead of origin, NOT pushed, NOT merged; main/prod unchanged. Preflight green.
+**Done:** App default model is `gemini-helium` (3e3976a); extract scripts stay on `gemini-4-hydrogen` (Helium drops PDF text layer). Fixes: source/oral triggers + course limits, source doc attribution, topic MCQs (7751ef4); grader feedback renders markdown (27de98f); greeting offers Source/DBQ only in APUSH/English, Progress labels topic MCQs + tests, PICKUP updated (1fae2b4).
+**Checked on Helium by David:** MCQ, FRQ gen + grading, tutor calculus at LOW, mentor tip. **Not run on Helium:** source gen/grade, oral grade (audio), summary (recorded in PICKUP Known Gaps).
+**Also done:** Vercel has no GEMINI_MODEL. About page rewritten; Site Updates log at /about/updates (src/constants/site-updates.ts, full history); release protocol in CLAUDE.md + preflight check-site-updates.mjs ([no-log] in commit subject exempts).
+**Next step:** David reviews /about and /about/updates signed in, and the log wording. Push / PR / merge only when David asks; set the top log entry's date to the release day.
+**Gotcha:** iCloud " 2" duplicates in .next/ break tsc: `find .next -name '* 2.*' -delete`.
 **Uncommitted:** nothing.

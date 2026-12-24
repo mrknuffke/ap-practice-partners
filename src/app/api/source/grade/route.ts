@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { type NextRequest } from "next/server";
-import { GEMINI_MODEL } from "@/lib/ai-config";
+import { GEMINI_MODEL, GRADING_THINKING } from "@/lib/ai-config";
 import { rateLimit } from "@/lib/rate-limit";
 import { MAX_ESSAY_LENGTH, tooLarge } from "@/lib/limits";
 import { FORMATTING_RULES } from "@/lib/prompt-fragments";
@@ -86,6 +86,7 @@ ${essay}
       contents: [{ role: "user", parts: [{ text: promptMessage }] }],
       config: {
         systemInstruction,
+        thinkingConfig: GRADING_THINKING,
         responseMimeType: "application/json"
       }
     });

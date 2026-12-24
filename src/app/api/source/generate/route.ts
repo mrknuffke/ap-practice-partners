@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { type NextRequest } from "next/server";
-import { GEMINI_MODEL } from "@/lib/ai-config";
+import { GEMINI_MODEL, FAST_THINKING } from "@/lib/ai-config";
 import { COURSE_BY_SLUG } from '@/constants/courses';
 import { loadCedData, buildCedBlock } from "@/lib/ced";
 import {
@@ -87,9 +87,7 @@ Do NOT include any commentary before or after the JSON.
       config: {
         systemInstruction,
         responseMimeType: "application/json",
-        thinkingConfig: {
-          thinkingBudget: 0,
-        },
+        thinkingConfig: FAST_THINKING,
       }
     });
 

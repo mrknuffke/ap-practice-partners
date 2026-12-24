@@ -87,6 +87,25 @@ const MD_COMPONENTS: Components = {
   },
 };
 
+/**
+ * Grader feedback. The grading prompts (FORMATTING_RULES) ask for markdown
+ * italics, <sub>/<sup> tags and numbered steps, so feedback must go through
+ * markdown like the question text; a plain {text} shows raw *asterisks*.
+ */
+function FeedbackMarkdown({ text, className }: { text: string; className?: string }) {
+  return (
+    <div className={className}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeRaw, rehypeKatex]}
+        components={{ ...MD_COMPONENTS, p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p> }}
+      >
+        {text}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
 type Message = {
   id: string;
   role: "user" | "assistant";
@@ -215,12 +234,14 @@ function PickerOptionCard({
 
 function MCQTrainer({
   unit,
+  topic,
   mcqFormat,
   courseSlug,
   examParam,
   onComplete
 }: {
   unit: string;
+  topic?: string;
   mcqFormat?: string;
   courseSlug: string;
   examParam?: string | null;
@@ -242,7 +263,7 @@ function MCQTrainer({
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ slug: courseSlug, examParam, unit, format: mcqFormat || "independent" }),
+          body: JSON.stringify({ slug: courseSlug, examParam, unit, topic, format: mcqFormat || "independent" }),
         });
         if (!res.ok) throw new Error(await res.text());
         const data = await safeResponseJSON<{ stimulus?: string; questions: MCQQuestion[] } | MCQQuestion[]>(res);
@@ -260,7 +281,7 @@ function MCQTrainer({
       }
     }
     loadQuestions();
-  }, [courseSlug, examParam, unit, mcqFormat]);
+  }, [courseSlug, examParam, unit, topic, mcqFormat]);
 
   const handleSelect = (option: string) => {
     if (showExplanation[currentIndex]) return;
@@ -295,7 +316,7 @@ function MCQTrainer({
       .map((q, i) => answers[i] !== q.correctAnswer ? `- Q${i + 1}: ${q.question} (correct: ${q.correctAnswer} — ${q.options[q.correctAnswer]}; ${q.explanation})` : null)
       .filter(Boolean);
     const summary = [
-      `Completed Unit ${unit} MCQ practice session. Score: ${score}/${questions.length} (${Math.round((score/questions.length)*100)}%).`,
+      `Completed Unit ${unit}${topic ? ` (${topic})` : ""} MCQ practice session. Score: ${score}/${questions.length} (${Math.round((score/questions.length)*100)}%).`,
       missedLines.length > 0 ? `Questions missed:\n${missedLines.join("\n")}` : "All questions answered correctly.",
     ].join("\n");
 
@@ -541,7 +562,7 @@ function SourceSimulator({
     return (
       <div className="p-4 sm:p-8 pb-28 md:pb-8 max-w-4xl mx-auto space-y-8 text-foreground overflow-y-auto">
         <h2 className="text-4xl font-bold">DBQ Result: {results.totalPoints}/7</h2>
-        <p className="text-muted-foreground">{results.overallSummary}</p>
+        <FeedbackMarkdown text={results.overallSummary} className="text-muted-foreground" />
         <div className="space-y-3">
           {(Object.entries(results.breakdown) as [string, { earned: boolean | number; max?: number; feedback: string }][]).map(([key, val]) => {
             const maxPts = typeof val.max === "number" ? val.max : 1;
@@ -556,7 +577,7 @@ function SourceSimulator({
                     {earnedPts} / {maxPts} pt{maxPts !== 1 ? "s" : ""}
                   </span>
                 </div>
-                <p className="text-muted-foreground text-sm">{val.feedback}</p>
+                <FeedbackMarkdown text={val.feedback} className="text-muted-foreground text-sm" />
               </div>
             );
           })}
@@ -583,6 +604,13 @@ function SourceSimulator({
         </div>
         <div className="flex-1 overflow-y-auto p-4 @2xl:p-6 @4xl:p-10">
           <div className="max-w-prose mx-auto p-4 @2xl:p-6 @4xl:p-8 bg-surface-high rounded-[2rem] border-transparent shadow-sm">
+            {activeDoc && (
+              <div className="mb-4 pb-4 border-b border-border/20">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-600">Document {activeDoc.id}</p>
+                {activeDoc.title && <h2 className="mt-1 text-base font-bold text-foreground">{activeDoc.title}</h2>}
+                {activeDoc.metadata && <p className="mt-1 text-sm italic text-muted-foreground">Source: {activeDoc.metadata}</p>}
+              </div>
+            )}
             <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeRaw, rehypeKatex]} components={MD_COMPONENTS}>{activeDoc?.content || ""}</ReactMarkdown>
           </div>
         </div>
@@ -704,7 +732,7 @@ function FRQSimulator({ topic, frqType, courseSlug, examParam, courseName, onCom
     return (
       <div className="p-8 max-w-4xl mx-auto space-y-8 text-foreground overflow-y-auto">
         <h2 className="text-4xl font-bold">FRQ Score: {results.totalPoints}/{results.maxPoints}</h2>
-        <p className="text-muted-foreground">{results.overallSummary}</p>
+        <FeedbackMarkdown text={results.overallSummary} className="text-muted-foreground" />
         <div className="space-y-4">
           {results.parts.map(p => {
             const originalPart = frq?.parts.find(fp => fp.letter === p.letter);
@@ -733,7 +761,7 @@ function FRQSimulator({ topic, frqType, courseSlug, examParam, courseName, onCom
                 </div>
                 <div className="text-sm">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 mb-1">Feedback</p>
-                  <p className="text-muted-foreground">{p.feedback}</p>
+                  <FeedbackMarkdown text={p.feedback} className="text-muted-foreground" />
                 </div>
               </div>
             );
@@ -965,6 +993,10 @@ function TutorPageInner() {
   const [mcqUnitOptions, setMcqUnitOptions] = useState<{ unitNumber: string; unitTitle: string }[] | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<string | null>(null);
   const [selectedFormat, setSelectedFormat] = useState<string>("independent");
+  // When the tutor's :::mcq tag names a topic inside a known unit, the confirm
+  // screen shows that topic instead of the unit picker.
+  const mcqTopic = (activeConfig.topic ?? "").trim();
+  const mcqTopicMode = !!mcqTopic && !!selectedUnit && !!mcqUnitOptions?.some(u => u.unitNumber === selectedUnit);
   const [selectedFrqType, setSelectedFrqType] = useState<string | null>(null);
   const [useOtherFrqType, setUseOtherFrqType] = useState(false);
   const [otherFrqType, setOtherFrqType] = useState("");
@@ -1517,12 +1549,23 @@ function TutorPageInner() {
                       <Brain className="w-6 h-6 sm:w-8 sm:h-8" />
                     </div>
                     <h3 className="text-foreground font-heading italic font-bold text-xl sm:text-2xl mb-1">
-                      Choose a Unit to Practice
+                      {mcqTopicMode ? "Start Your Practice Set" : "Choose a Unit to Practice"}
                     </h3>
                     <p className="text-muted-foreground text-xs sm:text-sm font-medium">
                       Your chat progress will be saved automatically.
                     </p>
                   </div>
+                  {mcqTopicMode ? (
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Topic</p>
+                    <div className="rounded-xl border border-border/50 bg-surface px-4 py-3">
+                      <p className="font-bold text-foreground">{mcqTopic}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Unit {selectedUnit}: {mcqUnitOptions.find(u => u.unitNumber === selectedUnit)?.unitTitle}
+                      </p>
+                    </div>
+                  </div>
+                  ) : (
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Select Unit</p>
@@ -1543,6 +1586,7 @@ function TutorPageInner() {
                       ))}
                     </div>
                   </div>
+                  )}
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Question Format</p>
                     <div className="flex flex-col gap-1.5 sm:gap-2">
@@ -1574,11 +1618,11 @@ function TutorPageInner() {
                       className="flex-1 h-11 sm:h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm sm:text-base shadow-sm"
                       disabled={!selectedUnit}
                       onClick={() => {
-                        setActiveConfig(prev => ({ ...prev, unit: selectedUnit ?? "", format: selectedFormat }));
+                        setActiveConfig(prev => ({ ...prev, unit: selectedUnit ?? "", format: selectedFormat, topic: mcqTopicMode ? mcqTopic : "" }));
                         setViewMode("mcq");
                       }}
                     >
-                      {selectedUnit ? `Start Unit ${selectedUnit}` : "Choose a Unit"}
+                      {mcqTopicMode ? "Start Practice" : selectedUnit ? `Start Unit ${selectedUnit}` : "Choose a Unit"}
                     </Button>
                   </div>
                 </div>
@@ -1691,7 +1735,7 @@ function TutorPageInner() {
                 </div>
               </motion.div>
             ) : viewMode === "mcq" ? (
-              <MCQTrainer unit={activeConfig.unit} mcqFormat={activeConfig.format} courseSlug={courseSlug} examParam={examParam} onComplete={handleModuleComplete} />
+              <MCQTrainer unit={activeConfig.unit} topic={activeConfig.topic} mcqFormat={activeConfig.format} courseSlug={courseSlug} examParam={examParam} onComplete={handleModuleComplete} />
             ) : viewMode === "frq" ? (
               <FRQSimulator topic={activeConfig.topic} frqType={activeConfig.type} courseSlug={courseSlug} examParam={examParam} courseName={courseName} onComplete={handleModuleComplete} />
             ) : viewMode === "source" ? (

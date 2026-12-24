@@ -150,7 +150,9 @@ async function processPdf(pdfPath, fileName) {
 
     // 2. Call Gemini with retry logic
     const response = await generateWithRetry({
-      model: 'gemini-3.5-flash',
+      // Kept on Hydrogen: Gemini Helium (the app's model) reads PDFs as page images
+      // only unless told to keep the text layer, which generateContent does not document.
+      model: 'gemini-4-hydrogen',
       contents: [
         { role: 'user', parts: [{ fileData: { fileUri, mimeType: 'application/pdf' } }, { text: promptText }] }
       ],

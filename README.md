@@ -44,7 +44,7 @@ Built by a teacher, for students. Free to use, free to fork.
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript
-- **AI:** Google Gemini 3.5 Flash (via `@google/genai`), centralized in `src/lib/ai-config.ts`
+- **AI:** Google Gemini Helium (via `@google/genai`), centralized in `src/lib/ai-config.ts`
 - **Styling:** Tailwind CSS, Framer Motion
 - **Auth:** Google Sign-In (Auth.js v5) with school domain restriction (`ALLOWED_DOMAINS`)
 - **Deployment:** Vercel (recommended)
@@ -99,14 +99,14 @@ AUTH_SECRET=your_auth_secret_here
 GOOGLE_CLIENT_ID=your_google_client_id_here
 GOOGLE_CLIENT_SECRET=your_google_client_secret_here
 ALLOWED_DOMAINS=sas.edu.sg
-# GEMINI_MODEL=gemini-3.5-flash  # optional — override the default model
+# GEMINI_MODEL=gemini-helium  # optional — override the default model
 ```
 
 - `GEMINI_API_KEY` — your Google AI Studio key. Keep this secret.
 - `AUTH_SECRET` — secret used by Auth.js to encrypt session tokens (generate via `openssl rand -base64 32`).
 - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — from Google Cloud Console.
 - `ALLOWED_DOMAINS` — restrict sign-in to users with matching email domains (comma-separated, e.g. `sas.edu.sg,other.edu`). Leave blank to allow any Google account.
-- `GEMINI_MODEL` (optional) — override the default Gemini model (`gemini-3.5-flash`). All API routes read from the centralized `src/lib/ai-config.ts`.
+- `GEMINI_MODEL` (optional) — override the default Gemini model (`gemini-helium`). All API routes read from the centralized `src/lib/ai-config.ts`.
 
 **Never commit `.env.local` to git.**
 
@@ -217,7 +217,7 @@ Place the PDF in a folder called `SAS AP CEDs/` one level above the app root (i.
 node scripts/extractCeds.mjs
 ```
 
-This uses Gemini 3.5 Flash to extract structured JSON into `src/constants/extracted-ceds/`. The script skips files that already have a JSON — `FORCE_REEXTRACT = false` by default.
+This uses Gemini 4 Hydrogen (not the app's Gemini Helium: Helium reads PDFs as page images unless told to keep the text layer) to extract structured JSON into `src/constants/extracted-ceds/`. The script skips files that already have a JSON — `FORCE_REEXTRACT = false` by default.
 
 If the PDF fails to process (some PDFs are incompatible with the Gemini File API), create the JSON manually — see `src/constants/extracted-ceds/ap-biology.json` as a template.
 

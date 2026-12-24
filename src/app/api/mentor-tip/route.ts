@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { type NextRequest } from "next/server";
-import { GEMINI_MODEL } from "@/lib/ai-config";
+import { GEMINI_MODEL, FAST_THINKING } from "@/lib/ai-config";
 import { rateLimit } from "@/lib/rate-limit";
 import { requireAuth } from "@/lib/auth-guard";
 
@@ -30,6 +30,7 @@ Return ONLY the tip text itself — no labels, no quotation marks, no preamble.`
     const result = await ai.models.generateContent({
       model: GEMINI_MODEL,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: { thinkingConfig: FAST_THINKING },
     });
 
     const tip = result.text?.trim() ?? 
