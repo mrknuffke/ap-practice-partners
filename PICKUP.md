@@ -240,6 +240,7 @@ Deployed on Vercel from `main`: **https://ap-practice-partners.vercel.app** (pro
 - ✅ Source/DBQ and Oral Practice open from chat (their trigger formats are in the tutor prompt, limited to the courses their generators and graders are written for); source documents show "Document N", title and source line
 - ✅ Topic-focused MCQ sets: asking the tutor for MCQs on a topic ("DNA replication") keeps all five questions on it
 - ✅ Grader feedback on FRQ and source results renders markdown (italic alleles and species, subscripts)
+- ✅ About page reflects current sign-in, privacy (paid Gemini tier, no app database), practice modules and course list (generated from `COURSES`); Site Updates log at `/about/updates`, linked from About only, kept current by the release protocol in `CLAUDE.md` and a preflight check
 - ✅ Automated production deploy updater & error recovery: client-side deployment version detector (`AppVersionManager`) auto-reloads clients on new deployments and catches chunk load errors; custom `global-error.tsx` auto-recovers from client render crashes
 
 ---
