@@ -7,6 +7,17 @@ export interface Win {
   timestamp: number;
 }
 
+/**
+ * The Progress label for an MCQ completion message: "Completed Unit 6 MCQ ..."
+ * gives "Unit 6"; a topic-focused set, "Completed Unit 6 (DNA replication) MCQ
+ * ...", gives "Unit 6: DNA replication". Null if the message doesn't match.
+ */
+export function mcqCompletionTopic(content: string): string | null {
+  const m = content.match(/Completed Unit\s+(\S+)(?:\s+\((.+?)\))?\s+MCQ/i);
+  if (!m) return null;
+  return m[2] ? `Unit ${m[1]}: ${m[2]}` : `Unit ${m[1]}`;
+}
+
 export interface MetricData {
   totalSessions: number;
   currentFocus: { courseName: string, topic: string } | null;
@@ -111,8 +122,7 @@ export function aggregateDashboardMetrics(): MetricData {
         let topic = "General Review";
         if (isMcq) {
           type = "MCQ";
-          const m = msg.content.match(/Completed Unit\s+([^\s]+)\s+MCQ/i);
-          if (m) topic = "Unit " + m[1];
+          topic = mcqCompletionTopic(msg.content) ?? topic;
         } else if (isFrq) {
           type = "FRQ";
           const m = msg.content.match(/Completed FRQ on\s+"([^"]+)"/i);

@@ -119,10 +119,10 @@ The AI uses `:::tag {json} :::` blocks at the end of responses to trigger intera
 
 | Tag | Purpose |
 |---|---|
-| `:::mcq {"unit":"1","format":"independent"}:::` | Launches MCQ trainer |
+| `:::mcq {"unit":"6","format":"independent","topic":"DNA replication"}:::` | Launches MCQ trainer; optional `topic` keeps all 5 questions on it and replaces the unit picker |
 | `:::frq {"topic":"Cell Communication"}:::` | Launches FRQ simulator |
-| `:::source {"topic":"Causation"}:::` | Launches Source/DBQ exercise (APUSH only) |
-| `:::oral {"topic":"Unit 3 Vocab"}:::` | Launches Oral Practice |
+| `:::source {"topic":"Causation"}:::` | Launches Source/DBQ exercise (AP US History and AP English) |
+| `:::oral {"topic":"¿Cómo celebras tu cumpleaños?"}:::` | Launches Oral Practice (Spanish, French, Chinese); `topic` is the graded question, which the tutor also states in chat because the oral screen does not show it |
 | `:::context {"mode":"Socratic","alignmentScore":9,...}:::` | Updates live contextual sidebar (stripped from chat display) |
 
 All tags are stripped from the displayed message content before rendering.
@@ -237,6 +237,9 @@ Deployed on Vercel from `main`: **https://ap-practice-partners.vercel.app** (pro
 - ✅ FRQ generation and grading use the selected Physics C exam (Mechanics vs. E&M)
 - ✅ Unit tests (`npm test`, also run by preflight) for tag parsing (`src/lib/tutor-tags.ts`), model-JSON parsing (`src/lib/safe-json.ts`) and the math sanitizer
 - ✅ Starting a new session from the resume prompt clears the session-context sidebar
+- ✅ Source/DBQ and Oral Practice open from chat (their trigger formats are in the tutor prompt, limited to the courses their generators and graders are written for); source documents show "Document N", title and source line
+- ✅ Topic-focused MCQ sets: asking the tutor for MCQs on a topic ("DNA replication") keeps all five questions on it
+- ✅ Grader feedback on FRQ and source results renders markdown (italic alleles and species, subscripts)
 - ✅ Automated production deploy updater & error recovery: client-side deployment version detector (`AppVersionManager`) auto-reloads clients on new deployments and catches chunk load errors; custom `global-error.tsx` auto-recovers from client render crashes
 
 ---
@@ -246,7 +249,7 @@ Deployed on Vercel from `main`: **https://ap-practice-partners.vercel.app** (pro
 - **Rate limits are approximate** — counts are in-memory per Vercel instance, so a user can exceed a limit when requests land on different instances. A shared store (Upstash / Vercel KV) would make them exact
 - **Context sidebar is empty after resuming a session** — `:::context:::` data isn't saved with the messages, so the sidebar stays blank until the tutor's next reply
 - **Tutor page size** — `src/app/tutor/[course]/page.tsx` (~1,900 lines) holds the chat plus all four practice modules; splitting the modules out would make changes there safer
-- **Gemini Helium not yet checked signed in** — generation speed (thinking can no longer be fully off), tutor reasoning at low thinking (calculus, physics) and grading quality need a side-by-side look against teacher scores
+- **Gemini Helium only partly checked signed in** (2026-12-24, local dev): MCQ and FRQ generation, FRQ grading (MEDIUM thinking, ~7 s, scores judged fair by David), tutor chat on calculus at LOW thinking and the mentor tip all worked. **Not yet run on Helium:** source generation and grading, oral grading (the only route that sends audio; untested on any model since Gemini 3.5 Flash) and the session summary. Times on Helium: MCQ set ~9–13 s, FRQ 6–11 s, tutor replies 2–5 s
 - **Chief Reader notes cover only AP Biology** — the other 20 courses have no `chiefReaderNotes` yet (`scripts/extractChiefReaderNotes.mjs` builds them from Chief Reader Report PDFs). PR #3 is still open; its remaining piece is the optional Claude tutor backend
 - **Oral Practice** — MVP-level; could add audio playback, waveform visualization, more detailed per-criterion rubric display
 - **Teacher dashboard** — no aggregate view across students (would require backend/database — out of current scope)
