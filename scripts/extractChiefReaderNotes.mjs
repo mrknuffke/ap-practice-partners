@@ -115,7 +115,7 @@ async function run() {
   console.log('File is ACTIVE. Requesting summary...');
 
   const response = await generateWithRetry({
-    model: 'gemini-3.5-flash',
+    model: 'gemini-3.8-flash',
     contents: [
       { role: 'user', parts: [{ fileData: { fileUri, mimeType: 'application/pdf' } }, { text: promptText }] }
     ],
