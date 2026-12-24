@@ -6,4 +6,4 @@
 **Next step:** David re-runs 5a on Helium; read dev log (scratchpad dev.log) for timings/errors.
 **Open before push:** greeting in src/app/api/tutor/route.ts:147 offers Source/DBQ to all 21 courses; PICKUP.md tag table (lines ~122-125) says "APUSH only" and lacks MCQ `topic`. Ask David whether to match. Then PICKUP Known Gaps entry (step 6) and David checks GEMINI_MODEL in Vercel (step 7).
 **Gotcha:** iCloud " 2" duplicates in .next/ break tsc: `find .next -name '* 2.*' -delete`.
-**Uncommitted:** this file only.
+**Uncommitted:** nothing.
