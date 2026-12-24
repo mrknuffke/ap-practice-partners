@@ -60,6 +60,8 @@ async function run() {
   console.log('File active. Extracting...');
 
   const response = await ai.models.generateContent({
+    // Kept on Hydrogen: Gemini Helium (the app's model) reads PDFs as page images
+    // only unless told to keep the text layer, which generateContent does not document.
     model: 'gemini-4-hydrogen',
     contents: [{ role: 'user', parts: [{ fileData: { fileUri, mimeType: 'application/pdf' } }, { text: promptText }] }],
     config: { responseMimeType: 'application/json' }

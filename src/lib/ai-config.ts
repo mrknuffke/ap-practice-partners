@@ -8,14 +8,15 @@ import { ThinkingLevel, type ThinkingConfig } from "@google/genai";
  * When swapping models, also check that the thinking levels below are valid.
  */
 
-const DEFAULT_MODEL = "gemini-4-hydrogen";
+const DEFAULT_MODEL = "gemini-helium";
 
 export const GEMINI_MODEL = process.env.GEMINI_MODEL || DEFAULT_MODEL;
 
 /**
- * Every route sets a thinking level explicitly: Gemini 4 Hydrogen defaults to
- * HIGH, which is slower and bills the extra thinking as output tokens. LOW is
- * its minimum (MINIMAL and `thinkingBudget: 0` are not supported).
+ * Every route sets a thinking level explicitly: Gemini Helium defaults to
+ * HIGH, which is slower and bills the extra thinking as output tokens. Helium
+ * also offers MINIMAL; it is not used yet because question and tutor quality
+ * at that level are untested. `thinkingBudget` is not documented for Helium.
  */
 
 /** Tutor chat, question generators, summary, mentor tip: a student is waiting. */

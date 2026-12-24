@@ -115,6 +115,8 @@ async function run() {
   console.log('File is ACTIVE. Requesting summary...');
 
   const response = await generateWithRetry({
+    // Kept on Hydrogen: Gemini Helium (the app's model) reads PDFs as page images
+    // only unless told to keep the text layer, which generateContent does not document.
     model: 'gemini-4-hydrogen',
     contents: [
       { role: 'user', parts: [{ fileData: { fileUri, mimeType: 'application/pdf' } }, { text: promptText }] }
