@@ -164,7 +164,7 @@ export const SITE_UPDATES: SiteUpdate[] = [
     date: "2026-04-05",
     title: "AP Practice Partners launches",
     changes: [
-      "AI tutors for 20 AP courses, each limited to its College Board Course and Exam Description (CED).",
+      "AI tutors for 21 AP courses, each limited to its College Board Course and Exam Description (CED). AP Physics C: Mechanics and Electricity & Magnetism share one tutor.",
       "Practice modules: AP-style multiple choice, an FRQ simulator, Source/DBQ exercises and Oral Practice.",
       "End & Summarize gives you a summary of the session.",
       "Each course tutor has its own link you can share.",

@@ -6,6 +6,10 @@ import { ArrowLeft, BookOpen, Shield, Brain, GraduationCap, Zap, Code2, AlertTri
 import { motion } from "framer-motion";
 import { COURSES } from "@/constants/courses";
 
+// One AP course per CED: AP Physics C's two exams (Mechanics, E&M) share a tutor,
+// so this is 21 while COURSES has 20 entries.
+const AP_COURSE_COUNT = COURSES.reduce((n, c) => n + (Array.isArray(c.cedFile) ? c.cedFile.length : 1), 0);
+
 const features = [
   {
     icon: BookOpen,
@@ -177,7 +181,8 @@ export default function AboutPage() {
         >
           <h2 className="font-semibold text-foreground text-lg mb-3">Courses Available</h2>
           <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-            AP Practice Partners has a CED-scoped tutor for each of these {COURSES.length} courses:
+            AP Practice Partners covers {AP_COURSE_COUNT} AP courses, each scoped to its CED.
+            AP Physics C: Mechanics and Electricity &amp; Magnetism share one tutor.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm text-muted-foreground">
             {COURSES.map(course => course.displayName).map(c => (
