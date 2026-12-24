@@ -150,7 +150,7 @@ async function processPdf(pdfPath, fileName) {
 
     // 2. Call Gemini with retry logic
     const response = await generateWithRetry({
-      model: 'gemini-3.8-flash',
+      model: 'gemini-4-hydrogen',
       contents: [
         { role: 'user', parts: [{ fileData: { fileUri, mimeType: 'application/pdf' } }, { text: promptText }] }
       ],

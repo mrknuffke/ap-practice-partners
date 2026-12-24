@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { type NextRequest } from "next/server";
-import { GEMINI_MODEL } from "@/lib/ai-config";
+import { GEMINI_MODEL, FAST_THINKING } from "@/lib/ai-config";
 import { rateLimit } from "@/lib/rate-limit";
 import { MAX_MESSAGES, MAX_MESSAGE_CONTENT_LENGTH, tooLarge } from "@/lib/limits";
 import { FORMATTING_RULES } from "@/lib/prompt-fragments";
@@ -82,6 +82,7 @@ Be specific — reference actual topics, actual mistakes, and actual content fro
       contents: formattedMessages,
       config: {
         systemInstruction,
+        thinkingConfig: FAST_THINKING,
       }
     });
 

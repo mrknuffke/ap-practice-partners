@@ -60,7 +60,7 @@ async function run() {
   console.log('File active. Extracting...');
 
   const response = await ai.models.generateContent({
-    model: 'gemini-3.8-flash',
+    model: 'gemini-4-hydrogen',
     contents: [{ role: 'user', parts: [{ fileData: { fileUri, mimeType: 'application/pdf' } }, { text: promptText }] }],
     config: { responseMimeType: 'application/json' }
   });

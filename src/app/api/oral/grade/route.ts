@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { type NextRequest } from "next/server";
-import { GEMINI_MODEL } from "@/lib/ai-config";
+import { GEMINI_MODEL, GRADING_THINKING } from "@/lib/ai-config";
 import { rateLimit } from "@/lib/rate-limit";
 import { MAX_AUDIO_BASE64_LENGTH, ALLOWED_AUDIO_MIMES, tooLarge } from "@/lib/limits";
 import { requireAuth } from "@/lib/auth-guard";
@@ -69,6 +69,7 @@ Do NOT include any commentary before or after the JSON.
       ],
       config: {
         systemInstruction,
+        thinkingConfig: GRADING_THINKING,
         responseMimeType: "application/json"
       }
     });

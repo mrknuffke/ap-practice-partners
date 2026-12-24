@@ -6,10 +6,10 @@ Use this to resume work in a new conversation.
 
 ## Project Summary
 
-**SAS AP Practice Partners** is a Next.js (App Router) AI tutoring app for Singapore American School students preparing for AP exams. Each tutor is scoped to the official College Board CED for its course, enforces active-learning pedagogy, and uses Gemini 3.8 Flash for streaming responses (centralized in `src/lib/ai-config.ts`; override with the `GEMINI_MODEL` env var).
+**SAS AP Practice Partners** is a Next.js (App Router) AI tutoring app for Singapore American School students preparing for AP exams. Each tutor is scoped to the official College Board CED for its course, enforces active-learning pedagogy, and uses Gemini 4 Hydrogen for streaming responses (centralized in `src/lib/ai-config.ts`; override with the `GEMINI_MODEL` env var).
 
 **Repo:** `mrknuffke/ap-practice-partners` (the Next.js app is at the repo root)  
-**Tech stack:** Next.js 16, React 19, TypeScript, Tailwind CSS, Framer Motion, KaTeX, Google Gemini 3.8 Flash  
+**Tech stack:** Next.js 16, React 19, TypeScript, Tailwind CSS, Framer Motion, KaTeX, Google Gemini 4 Hydrogen  
 **Auth:** Google OAuth via Auth.js v5, restricted to the `ALLOWED_DOMAINS` env var (supports comma-separated domains like `sas.edu.sg`) — see `src/auth.ts`, `src/components/Gatekeeper.tsx`  
 **AI proxy:** `/src/app/api/tutor/route.ts` — streaming POST endpoint, no timeout issues
 
@@ -226,7 +226,7 @@ Deployed on Vercel from `main`: **https://ap-practice-partners.vercel.app** (pro
 - ✅ Hands-free Voice Mode toggle in tutor workspace (automatically speaks replies upon stream completion)
 - ✅ Voice preferences in Settings (`/settings`): voice selector with quality badges, test preview, speed slider, auto-speak default
 - ✅ Dynamic multi-phase question loading experience (`PracticeQuestionLoadingState`) with 4-step generation tracker, elapsed timer, and rotating AP study strategies
-- ✅ Optimized question generation latency: unit-scoped CED context and the lowest thinking level Gemini 3.8 Flash allows (`GENERATION_THINKING` in `src/lib/ai-config.ts`) for rapid structured JSON generation
+- ✅ Optimized question generation latency: unit-scoped CED context and the lowest thinking level Gemini 4 Hydrogen allows (`FAST_THINKING` in `src/lib/ai-config.ts`) for rapid structured JSON generation
 - ✅ Image attachment support on FRQ submissions
 - ✅ Theme toggle (light/dark)
 - ✅ Tutorial, About, Feedback, Progress, Educator Guide pages
@@ -246,7 +246,7 @@ Deployed on Vercel from `main`: **https://ap-practice-partners.vercel.app** (pro
 - **Rate limits are approximate** — counts are in-memory per Vercel instance, so a user can exceed a limit when requests land on different instances. A shared store (Upstash / Vercel KV) would make them exact
 - **Context sidebar is empty after resuming a session** — `:::context:::` data isn't saved with the messages, so the sidebar stays blank until the tutor's next reply
 - **Tutor page size** — `src/app/tutor/[course]/page.tsx` (~1,900 lines) holds the chat plus all four practice modules; splitting the modules out would make changes there safer
-- **Gemini 3.8 Flash not yet checked signed in** — generation speed (thinking can no longer be fully off) and grading quality need a side-by-side look against teacher scores
+- **Gemini 4 Hydrogen not yet checked signed in** — generation speed (thinking can no longer be fully off), tutor reasoning at low thinking (calculus, physics) and grading quality need a side-by-side look against teacher scores
 - **Chief Reader notes cover only AP Biology** — the other 20 courses have no `chiefReaderNotes` yet (`scripts/extractChiefReaderNotes.mjs` builds them from Chief Reader Report PDFs). PR #3 is still open; its remaining piece is the optional Claude tutor backend
 - **Oral Practice** — MVP-level; could add audio playback, waveform visualization, more detailed per-criterion rubric display
 - **Teacher dashboard** — no aggregate view across students (would require backend/database — out of current scope)
@@ -273,7 +273,7 @@ node scripts/extractCeds.mjs
 - Set `FORCE_REEXTRACT = true` only to overwrite all files (e.g., after schema changes)
 - `MANUAL_CURATED = ['ap-african-american-studies']` — always skipped regardless of flag
 - 15s delay between files; 3x retry with backoff for rate limits
-- Uses Gemini 3.8 Flash for document reasoning
+- Uses Gemini 4 Hydrogen for document reasoning
 - PDFs live in a `SAS AP CEDs/` folder next to the repo checkout (`../../SAS AP CEDs` relative to `scripts/`); they are not committed
 
 ---

@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { type NextRequest } from "next/server";
-import { GEMINI_MODEL } from "@/lib/ai-config";
+import { GEMINI_MODEL, GRADING_THINKING } from "@/lib/ai-config";
 import { rateLimit } from "@/lib/rate-limit";
 import {
   MAX_ATTACHMENTS_PER_MESSAGE, MAX_ATTACHMENT_BASE64_LENGTH,
@@ -119,6 +119,7 @@ ${parts.map(p => `Part ${p.letter} (${p.points} points max): ${p.rubric}`).join(
       contents: [{ role: "user", parts: contentParts }],
       config: {
         systemInstruction,
+        thinkingConfig: GRADING_THINKING,
         responseMimeType: "application/json"
       }
     });

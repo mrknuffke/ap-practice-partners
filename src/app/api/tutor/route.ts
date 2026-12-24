@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { type NextRequest } from "next/server";
-import { GEMINI_MODEL } from "@/lib/ai-config";
+import { GEMINI_MODEL, FAST_THINKING } from "@/lib/ai-config";
 import { COURSE_BY_SLUG } from '@/constants/courses';
 import {
   AP_PREP_ACTIVE_LEARNING_RULES,
@@ -153,6 +153,7 @@ export async function POST(req: NextRequest) {
       contents: formattedMessages,
       config: {
         systemInstruction,
+        thinkingConfig: FAST_THINKING,
       }
     });
 
