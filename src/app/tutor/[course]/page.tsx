@@ -87,6 +87,25 @@ const MD_COMPONENTS: Components = {
   },
 };
 
+/**
+ * Grader feedback. The grading prompts (FORMATTING_RULES) ask for markdown
+ * italics, <sub>/<sup> tags and numbered steps, so feedback must go through
+ * markdown like the question text; a plain {text} shows raw *asterisks*.
+ */
+function FeedbackMarkdown({ text, className }: { text: string; className?: string }) {
+  return (
+    <div className={className}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeRaw, rehypeKatex]}
+        components={{ ...MD_COMPONENTS, p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p> }}
+      >
+        {text}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
 type Message = {
   id: string;
   role: "user" | "assistant";
@@ -543,7 +562,7 @@ function SourceSimulator({
     return (
       <div className="p-4 sm:p-8 pb-28 md:pb-8 max-w-4xl mx-auto space-y-8 text-foreground overflow-y-auto">
         <h2 className="text-4xl font-bold">DBQ Result: {results.totalPoints}/7</h2>
-        <p className="text-muted-foreground">{results.overallSummary}</p>
+        <FeedbackMarkdown text={results.overallSummary} className="text-muted-foreground" />
         <div className="space-y-3">
           {(Object.entries(results.breakdown) as [string, { earned: boolean | number; max?: number; feedback: string }][]).map(([key, val]) => {
             const maxPts = typeof val.max === "number" ? val.max : 1;
@@ -558,7 +577,7 @@ function SourceSimulator({
                     {earnedPts} / {maxPts} pt{maxPts !== 1 ? "s" : ""}
                   </span>
                 </div>
-                <p className="text-muted-foreground text-sm">{val.feedback}</p>
+                <FeedbackMarkdown text={val.feedback} className="text-muted-foreground text-sm" />
               </div>
             );
           })}
@@ -713,7 +732,7 @@ function FRQSimulator({ topic, frqType, courseSlug, examParam, courseName, onCom
     return (
       <div className="p-8 max-w-4xl mx-auto space-y-8 text-foreground overflow-y-auto">
         <h2 className="text-4xl font-bold">FRQ Score: {results.totalPoints}/{results.maxPoints}</h2>
-        <p className="text-muted-foreground">{results.overallSummary}</p>
+        <FeedbackMarkdown text={results.overallSummary} className="text-muted-foreground" />
         <div className="space-y-4">
           {results.parts.map(p => {
             const originalPart = frq?.parts.find(fp => fp.letter === p.letter);
@@ -742,7 +761,7 @@ function FRQSimulator({ topic, frqType, courseSlug, examParam, courseName, onCom
                 </div>
                 <div className="text-sm">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 mb-1">Feedback</p>
-                  <p className="text-muted-foreground">{p.feedback}</p>
+                  <FeedbackMarkdown text={p.feedback} className="text-muted-foreground" />
                 </div>
               </div>
             );

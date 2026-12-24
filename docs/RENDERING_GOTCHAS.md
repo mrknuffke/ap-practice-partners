@@ -95,3 +95,16 @@ Format: **Symptom** / **Cause** / **Correct pattern** / **Guard**.
 - **Guard (behind sign-in, David checks):** open a Source/DBQ exercise in AP US
   History; every document tab shows "Document N", a bold title, and an italic
   "Source:" line before the text.
+
+## Grading feedback shows raw `*d*` asterisks and `<sub>` tags
+
+- **Symptom:** FRQ part feedback read "(*d* = 0.8 and *D* = 0.2)" with literal
+  asterisks, while the question text above it showed italics.
+- **Cause:** `FORMATTING_RULES` (`src/lib/prompt-fragments.ts`) tells the FRQ and
+  source graders to use markdown italics, `<sub>`/`<sup>` tags and numbered steps,
+  but their feedback and overall summaries were rendered as plain `{text}`.
+- **Correct pattern:** Any model text written under `FORMATTING_RULES` goes
+  through markdown: use `FeedbackMarkdown` in `src/app/tutor/[course]/page.tsx`
+  for grader feedback. (The oral grader's prompt asks for plain text instead.)
+- **Guard (behind sign-in, David checks):** submit an AP Biology FRQ answer that
+  names an allele or species; the feedback shows it in italics with no asterisks.
