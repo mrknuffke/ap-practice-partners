@@ -18,8 +18,10 @@ export async function POST(req: NextRequest) {
     const limited = rateLimit(req, "generate", authResult);
     if (limited) return limited;
 
-    const { slug, examParam, unit, format } = await req.json();
+    const { slug, examParam, unit, format, topic: rawTopic } = await req.json();
     const isPassage = format === "passage";
+    // Optional focus within the unit, from the tutor's :::mcq tag ("DNA replication").
+    const topic = typeof rawTopic === "string" ? rawTopic.trim().slice(0, 200) : "";
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return new Response("API Key not configured", { status: 500 });
@@ -37,7 +39,9 @@ You are a highly specialized AP Exam Item Writer. Your task is to generate exact
 
 COURSE: ${entry.displayName} ${examParam ? `(${examParam})` : ""}
 UNIT: ${unit}
-FORMAT: ${isPassage ? "PASSAGE-BASED (5 questions on one shared stimulus)" : "INDEPENDENT (5 questions each with their own stimulus)"}
+${topic ? `TOPIC FOCUS: ${topic}
+Every one of the 5 questions must assess this topic. Use the rest of the unit only as context a question about this topic needs.
+` : ""}FORMAT: ${isPassage ? "PASSAGE-BASED (5 questions on one shared stimulus)" : "INDEPENDENT (5 questions each with their own stimulus)"}
 
 ${cedBlock}
 
@@ -93,7 +97,7 @@ Do NOT include any commentary before or after the JSON.
 
     const result = await ai.models.generateContent({
       model: GEMINI_MODEL,
-      contents: [{ role: "user", parts: [{ text: `Generate 5 ${isPassage ? "passage-based" : "independent"} MCQs for Unit ${unit} of ${entry.displayName}.` }] }],
+      contents: [{ role: "user", parts: [{ text: `Generate 5 ${isPassage ? "passage-based" : "independent"} MCQs for Unit ${unit} of ${entry.displayName}${topic ? `, all on the topic: ${topic}` : ""}.` }] }],
       config: {
         systemInstruction,
         responseMimeType: "application/json",

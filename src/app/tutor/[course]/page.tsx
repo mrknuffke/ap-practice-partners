@@ -215,12 +215,14 @@ function PickerOptionCard({
 
 function MCQTrainer({
   unit,
+  topic,
   mcqFormat,
   courseSlug,
   examParam,
   onComplete
 }: {
   unit: string;
+  topic?: string;
   mcqFormat?: string;
   courseSlug: string;
   examParam?: string | null;
@@ -242,7 +244,7 @@ function MCQTrainer({
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ slug: courseSlug, examParam, unit, format: mcqFormat || "independent" }),
+          body: JSON.stringify({ slug: courseSlug, examParam, unit, topic, format: mcqFormat || "independent" }),
         });
         if (!res.ok) throw new Error(await res.text());
         const data = await safeResponseJSON<{ stimulus?: string; questions: MCQQuestion[] } | MCQQuestion[]>(res);
@@ -260,7 +262,7 @@ function MCQTrainer({
       }
     }
     loadQuestions();
-  }, [courseSlug, examParam, unit, mcqFormat]);
+  }, [courseSlug, examParam, unit, topic, mcqFormat]);
 
   const handleSelect = (option: string) => {
     if (showExplanation[currentIndex]) return;
@@ -295,7 +297,7 @@ function MCQTrainer({
       .map((q, i) => answers[i] !== q.correctAnswer ? `- Q${i + 1}: ${q.question} (correct: ${q.correctAnswer} — ${q.options[q.correctAnswer]}; ${q.explanation})` : null)
       .filter(Boolean);
     const summary = [
-      `Completed Unit ${unit} MCQ practice session. Score: ${score}/${questions.length} (${Math.round((score/questions.length)*100)}%).`,
+      `Completed Unit ${unit}${topic ? ` (${topic})` : ""} MCQ practice session. Score: ${score}/${questions.length} (${Math.round((score/questions.length)*100)}%).`,
       missedLines.length > 0 ? `Questions missed:\n${missedLines.join("\n")}` : "All questions answered correctly.",
     ].join("\n");
 
@@ -583,6 +585,13 @@ function SourceSimulator({
         </div>
         <div className="flex-1 overflow-y-auto p-4 @2xl:p-6 @4xl:p-10">
           <div className="max-w-prose mx-auto p-4 @2xl:p-6 @4xl:p-8 bg-surface-high rounded-[2rem] border-transparent shadow-sm">
+            {activeDoc && (
+              <div className="mb-4 pb-4 border-b border-border/20">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-600">Document {activeDoc.id}</p>
+                {activeDoc.title && <h2 className="mt-1 text-base font-bold text-foreground">{activeDoc.title}</h2>}
+                {activeDoc.metadata && <p className="mt-1 text-sm italic text-muted-foreground">Source: {activeDoc.metadata}</p>}
+              </div>
+            )}
             <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeRaw, rehypeKatex]} components={MD_COMPONENTS}>{activeDoc?.content || ""}</ReactMarkdown>
           </div>
         </div>
@@ -965,6 +974,10 @@ function TutorPageInner() {
   const [mcqUnitOptions, setMcqUnitOptions] = useState<{ unitNumber: string; unitTitle: string }[] | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<string | null>(null);
   const [selectedFormat, setSelectedFormat] = useState<string>("independent");
+  // When the tutor's :::mcq tag names a topic inside a known unit, the confirm
+  // screen shows that topic instead of the unit picker.
+  const mcqTopic = (activeConfig.topic ?? "").trim();
+  const mcqTopicMode = !!mcqTopic && !!selectedUnit && !!mcqUnitOptions?.some(u => u.unitNumber === selectedUnit);
   const [selectedFrqType, setSelectedFrqType] = useState<string | null>(null);
   const [useOtherFrqType, setUseOtherFrqType] = useState(false);
   const [otherFrqType, setOtherFrqType] = useState("");
@@ -1517,12 +1530,23 @@ function TutorPageInner() {
                       <Brain className="w-6 h-6 sm:w-8 sm:h-8" />
                     </div>
                     <h3 className="text-foreground font-heading italic font-bold text-xl sm:text-2xl mb-1">
-                      Choose a Unit to Practice
+                      {mcqTopicMode ? "Start Your Practice Set" : "Choose a Unit to Practice"}
                     </h3>
                     <p className="text-muted-foreground text-xs sm:text-sm font-medium">
                       Your chat progress will be saved automatically.
                     </p>
                   </div>
+                  {mcqTopicMode ? (
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Topic</p>
+                    <div className="rounded-xl border border-border/50 bg-surface px-4 py-3">
+                      <p className="font-bold text-foreground">{mcqTopic}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Unit {selectedUnit}: {mcqUnitOptions.find(u => u.unitNumber === selectedUnit)?.unitTitle}
+                      </p>
+                    </div>
+                  </div>
+                  ) : (
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Select Unit</p>
@@ -1543,6 +1567,7 @@ function TutorPageInner() {
                       ))}
                     </div>
                   </div>
+                  )}
                   <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Question Format</p>
                     <div className="flex flex-col gap-1.5 sm:gap-2">
@@ -1574,11 +1599,11 @@ function TutorPageInner() {
                       className="flex-1 h-11 sm:h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm sm:text-base shadow-sm"
                       disabled={!selectedUnit}
                       onClick={() => {
-                        setActiveConfig(prev => ({ ...prev, unit: selectedUnit ?? "", format: selectedFormat }));
+                        setActiveConfig(prev => ({ ...prev, unit: selectedUnit ?? "", format: selectedFormat, topic: mcqTopicMode ? mcqTopic : "" }));
                         setViewMode("mcq");
                       }}
                     >
-                      {selectedUnit ? `Start Unit ${selectedUnit}` : "Choose a Unit"}
+                      {mcqTopicMode ? "Start Practice" : selectedUnit ? `Start Unit ${selectedUnit}` : "Choose a Unit"}
                     </Button>
                   </div>
                 </div>
@@ -1691,7 +1716,7 @@ function TutorPageInner() {
                 </div>
               </motion.div>
             ) : viewMode === "mcq" ? (
-              <MCQTrainer unit={activeConfig.unit} mcqFormat={activeConfig.format} courseSlug={courseSlug} examParam={examParam} onComplete={handleModuleComplete} />
+              <MCQTrainer unit={activeConfig.unit} topic={activeConfig.topic} mcqFormat={activeConfig.format} courseSlug={courseSlug} examParam={examParam} onComplete={handleModuleComplete} />
             ) : viewMode === "frq" ? (
               <FRQSimulator topic={activeConfig.topic} frqType={activeConfig.type} courseSlug={courseSlug} examParam={examParam} courseName={courseName} onComplete={handleModuleComplete} />
             ) : viewMode === "source" ? (
